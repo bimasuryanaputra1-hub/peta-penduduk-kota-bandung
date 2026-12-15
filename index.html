@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Peta Persebaran Penduduk Kota Bandung</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    h2 {
+      text-align: center;
+      padding: 12px;
+    }
+
+    #map {
+      height: 85vh;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Peta Persebaran Penduduk Kota Bandung</h2>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const map = L.map('map').setView([-6.9175, 107.6191], 11);
+
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  function warna(jumlah) {
+    return jumlah > 150000 ? '#800026' :
+           jumlah > 120000 ? '#BD0026' :
+           jumlah > 90000  ? '#E31A1C' :
+           jumlah > 60000  ? '#FC8D59' :
+                             '#FED976';
+  }
+
+  fetch('kecamatan.geojson')
+    .then(response => response.json())
+    .then(data => {
+
+      L.geoJSON(data, {
+        style: function(feature) {
+          const jumlah =
+            Number(feature.properties.jumlah_penduduk) || 0;
+
+          return {
+            fillColor: warna(jumlah),
+            weight: 2,
+            color: '#333333',
+            fillOpacity: 0.7
+          };
+        },
+
+        onEachFeature: function(feature, layer) {
+          const nama = feature.properties.nama_kecamatan;
+          const jumlah = feature.properties.jumlah_penduduk;
+
+          layer.bindPopup(
+            '<b>Kecamatan ' + nama + '</b><br>' +
+            'Jumlah penduduk: ' +
+            Number(jumlah).toLocaleString('id-ID') +
+            ' orang'
+          );
+
+          layer.bindTooltip(nama);
+        }
+      }).addTo(map);
+
+    })
+    .catch(error => {
+      console.error('Data peta gagal dimuat:', error);
+    });
+</script>
+
+</body>
+</html>
